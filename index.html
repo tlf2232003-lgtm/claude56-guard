@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none';">
+  <title>Claude56Guard — Offline Claude 5.6 Upgrade 400-Error Checker &amp; JSONL Burn Simulator</title>
+  <meta name="description" content="Check Claude Opus/Sonnet 5.6 breaking 400 errors, audit ~/.claude/projects/*.jsonl token spend, catch CLAUDE.md @imports context bloat, and simulate post-Jan 3 (16:00 PT) limit burn 100% offline with zero upload.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Claude56Guard — Offline Claude 5.6 Upgrade 400-Error Checker &amp; JSONL Burn Simulator">
+  <meta property="og:description" content="Check Claude Opus/Sonnet 5.6 breaking 400 errors, audit ~/.claude/projects/*.jsonl token spend, catch CLAUDE.md @imports context bloat, and simulate post-Jan 3 (16:00 PT) limit burn 100% offline with zero upload.">
+  <meta property="og:image" content="assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="assets/og-image.png">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge-row">
+      <span class="badge ok">100% Offline • Strict CSP (connect-src 'none')</span>
+      <span class="badge err">6 Claude 5.6 HTTP 400 Checks</span>
+      <span class="badge warn">Holiday 0.5x Quota Ends Jan 3, 2027 16:00 PT</span>
+    </div>
+
+    <h1>Audit Claude 5.6 Breaking Errors &amp; Post-Holiday Token Burn Offline</h1>
+    <p class="sub">
+      Anthropic launched <strong>Opus 5.6</strong> ($4/$20 per 1M tokens) and <strong>Sonnet 5.6</strong> ($2/$10) on Dec 21, 2026 with thinking always on and <code>effort: medium</code> by default. Check your request JSON, <code>mcp.json</code>, <code>settings.json</code>, <code>~/.claude/projects/*.jsonl</code> logs, and <code>CLAUDE.md</code> <code>@imports</code> 100% locally — zero account logins, zero conversation uploads.
+    </p>
+
+    <div class="info-grid">
+      <div class="card">
+        <h3>6 Known Claude 5.6 <code>400</code> Triggers</h3>
+        <p>Flags modified/truncated history, JSON Schema <code>nullable</code>, colons in MCP server names, missing 30-day data retention (unless ZDR), disabled thinking on Sonnet 5.6, and <code>speed: "fast"</code> on Opus 5.6.</p>
+      </div>
+      <div class="card">
+        <h3>Post-Holiday 2× Quota Snapback</h3>
+        <p>Eligible Pro, Max, Ultra, Team, and seat-based Enterprise plans count usage at 0.5× until <strong>Jan 3, 2027 16:00 PT</strong> (Jan 4, 08:00 UTC+8). Simulate your real burn rate once normal 1.0× counting resumes. (API &amp; Free plans excluded.)</p>
+      </div>
+      <div class="card">
+        <h3>Honest Tool Landscape</h3>
+        <p>Great free CLI/local tools already exist (<code>ccusage</code>, <code>phuryn/claude-usage</code>, <code>cc-token-usage</code>, <code>aiusage-local</code>, <code>BurnRate</code>). Claude56Guard puts 5.6 <code>400</code> preflight, <code>@imports</code> bloat audit, and post-Jan 3 simulation in one zero-upload page.</p>
+      </div>
+    </div>
+
+    <div class="notice">
+      <strong>Verified Pricing &amp; Migration Notes:</strong> In Claude Code v2.1.354+, saved 5.5 selections auto-switch to 5.6 (hardcoded full model IDs in <code>settings.json</code> stay pinned), and saved <code>/effort</code> + <code>/autocompact</code> reset to <code>medium</code>. Anthropic notes Sonnet 5.6 defaults cost ~10% more in Claude Code due to extra tools in context; AWS Bedrock <code>global.</code> matches Claude API while <code>us.</code> is +10%. (Community single-attempt benchmark jumps like $0.37→$0.59 reflect per-attempt cost — per successful solve, cost dropped.)
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tabConfig" type="button">1. 5.6 HTTP 400 Preflight</button>
+      <button class="tab-btn" data-tab="tabJsonl" type="button">2. JSONL Audit &amp; Holiday Snapback</button>
+      <button class="tab-btn" data-tab="tabMd" type="button">3. CLAUDE.md @imports Bloat</button>
+    </div>
+
+    <div id="tabConfig" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Paste Request JSON, <code>mcp.json</code>, or <code>settings.json</code></h3>
+          <textarea id="cfgInput" placeholder="Paste JSON payload or config here..."></textarea>
+          <div class="btn-row">
+            <button id="btnCfgSample" class="primary" type="button">Load Sample (All 6 Triggers)</button>
+            <button id="btnCfgRun" type="button">Run 5.6 Preflight</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Preflight Findings</h3>
+          <div id="cfgResults"><p>Load the sample or paste your JSON to run all 6 Claude 5.6 <code>400</code> checks locally.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tabJsonl" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Load <code>~/.claude/projects/*.jsonl</code> Offline</h3>
+          <textarea id="jsonlInput" placeholder="Paste JSONL lines or choose local .jsonl file(s)..."></textarea>
+          <div class="btn-row">
+            <button id="btnJsonlSample" class="primary" type="button">Load Sample JSONL (With Duplicate msg_id)</button>
+            <button id="btnJsonlRun" type="button">Audit JSONL</button>
+            <label class="btn" style="margin:0;">
+              Select .jsonl File(s)
+              <input id="jsonlFiles" type="file" accept=".jsonl,.json,.txt" multiple style="display:none">
+            </label>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Pricing Route &amp; Holiday Snapback Controls</h3>
+          <div style="display:grid;gap:10px;">
+            <div>
+              <label for="optRoute">API Pricing Route</label>
+              <select id="optRoute">
+                <option value="anthropic_api">Anthropic API / Bedrock global. (1.0×)</option>
+                <option value="bedrock_us">AWS Bedrock us. Regional (+10%)</option>
+              </select>
+            </div>
+            <div>
+              <label for="optHolidayPct">Current Weekly Quota % Used Under Holiday 0.5× Promo</label>
+              <input id="optHolidayPct" type="number" min="0" max="200" value="65">
+            </div>
+          </div>
+          <p style="margin-top:10px;font-size:12.5px;color:#9fb0d6;">
+            Dedup rule: identical <code>message.id</code> streaming entries are counted once using the final record.
+          </p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat"><div class="k">Dedup Messages</div><div id="stMsgs" class="v">0</div></div>
+        <div class="stat ok"><div class="k">Total Tokens</div><div id="stTokens" class="v">0.000M</div></div>
+        <div class="stat warn"><div class="k">API-Equiv Cost</div><div id="stApiCost" class="v">$0.00</div></div>
+        <div class="stat"><div class="k">Main / Subagent</div><div id="stMainSub" class="v">$0 / $0</div></div>
+        <div class="stat err"><div class="k">Post-Jan 3 Quota Est.</div><div id="stSnapback" class="v">130%</div></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <strong>Local Offline Share Card (Generated via Browser Canvas)</strong>
+          <button id="btnDownloadPng" class="primary" type="button">Download Share PNG</button>
+        </div>
+        <canvas id="shareCanvas" width="960" height="460"></canvas>
+      </div>
+    </div>
+
+    <div id="tabMd" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Paste <code>CLAUDE.md</code></h3>
+          <textarea id="mdInput" placeholder="Paste CLAUDE.md with @imports here..."></textarea>
+          <div style="margin-top:8px;">
+            <label for="optAvgImportTok">Estimated Avg Tokens per Imported File</label>
+            <input id="optAvgImportTok" type="number" min="100" step="100" value="1200">
+          </div>
+          <div class="btn-row">
+            <button id="btnMdSample" class="primary" type="button">Load Sample CLAUDE.md</button>
+            <button id="btnMdRun" type="button">Audit @imports Bloat</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Context Load Audit</h3>
+          <div id="mdSummary"><p>Per official Claude Code memory docs, <code>@imports</code> load eagerly every turn; only <code>.claude/rules/</code> files with <code>paths:</code> load on demand.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pro-box">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <strong style="font-size:15px;color:#fbbf24;">Claude56Guard Pro Offline Kit — $19 One-Time </strong>
+          <p style="margin:4px 0 0;font-size:13px;color:#cbd5e1;">
+            Free mode runs all 6 HTTP 400 checks, CLAUDE.md @imports audit, single-file JSONL audit, and watermarked share PNG. Unlock Pro for multi-file folder batch JSONL auditing and unwatermarked share PNGs.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="unlockInput" type="text" placeholder="CLAUDE56-PRO-XXXX" style="width:185px;">
+          <button id="btnUnlock" class="amber" type="button">Unlock Pro</button>
+        </div>
+      </div>
+      <div id="proStatus" style="margin-top:8px;font-size:12px;color:#9fb0d6;">Free tier active (single JSONL file + watermarked PNG).</div>
+    </div>
+
+    <div class="faq">
+      <details>
+        <summary>Why not just use ccusage or BurnRate?</summary>
+        <p>Those are great free tools for usage tracking. Claude56Guard complements them by bundling Claude 5.6 HTTP 400 preflight checks, CLAUDE.md <code>@imports</code> context bloat auditing, and post-Jan 3 holiday quota snapback simulation in a single offline HTML page.</p>
+      </details>
+      <details>
+        <summary>Does Claude56Guard upload my conversations or API keys?</summary>
+        <p>Never. Strict CSP <code>connect-src 'none'</code> blocks all network requests inside the browser.</p>
+      </details>
+    </div>
+
+    <footer>
+      Claude56Guard runs 100% locally in your browser with zero uploads. Independent tool — not affiliated with Anthropic.
+    </footer>
+  </div>
+
+  <script src="assets/affiliates.js"></script>
+  <script src="assets/claude56guard.js"></script>
+</body>
+</html>
