@@ -150,12 +150,9 @@
             Free mode runs all 6 HTTP 400 checks, CLAUDE.md @imports audit, single-file JSONL audit, and watermarked share PNG. Unlock Pro for multi-file folder batch JSONL auditing and unwatermarked share PNGs.
           </p>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <input id="unlockInput" type="text" placeholder="CLAUDE56-PRO-XXXX" style="width:185px;">
-          <button id="btnUnlock" class="amber" type="button">Unlock Pro</button>
-        </div>
+<div id="pro-feature-note" role="status" aria-live="polite"></div>
       </div>
-      <div id="proStatus" style="margin-top:8px;font-size:12px;color:#9fb0d6;">Free tier active (single JSONL file + watermarked PNG).</div>
+    <div id="pro-purchase" class="pro-purchase"><p>Pro offline package: download, extract, and run it locally on your device.</p><p><strong>Pro price: <span id="pro-purchase-price">$19 one-time</span></strong></p><p id="pro-checkout">Coming soon on SellApp</p></div>
     </div>
 
     <div class="faq">
@@ -174,6 +171,7 @@
     </footer>
   </div>
 
+  <script src="assets/config.js"></script>
   <script src="assets/affiliates.js"></script>
   <script src="assets/claude56guard.js"></script>
 </body>
